@@ -4,7 +4,7 @@ description: puq code is the terminal coding agent from puq.ai. Learn how to ins
 nav_order: 9
 has_children: true
 has_toc: true
-last_modified_date: 2026-10-02
+last_modified_date: 2026-12-29
 ---
 
 # puq code
@@ -13,15 +13,17 @@ puq code (`puq`) is a terminal-based AI coding agent. It reads your repository, 
 
 With puq code you can:
 
-- Work interactively with an agent that can read, search, edit, and run code in your project
-- Run one-off prompts non-interactively for scripts and CI (`puq -p "..."`)
-- Use any model in the puq catalog (Anthropic, OpenAI, Google, and more) with a single puq API key
-- Give the agent project knowledge through context files (`AGENTS.md`, `RULES.md`) and skills
-- Connect external tools through MCP (Model Context Protocol) servers
-- Resume, fork, export, and share sessions
-- Plan changes before editing, and split large tasks across subagents
-- Add your own slash commands, hooks, agents, and plugins
-- Answer `/puq` comments in GitHub issues and pull requests, or work inside ACP-compatible editors
+- [Work with an agent]({% link puq-code/working-in-a-session.md %}) that reads, searches, edits, and runs code in your project
+- Use any [model]({% link puq-code/models-and-providers.md %}) in the puq catalog (Anthropic, OpenAI, Google, and more) with a single puq API key
+- [Review changes, write commits, and handle GitHub issues and pull requests]({% link puq-code/git-and-github.md %})
+- [Plan changes before editing, and split large tasks across subagents]({% link puq-code/plan-mode-and-subagents.md %})
+- [Work toward goals, repeat prompts, and schedule them for later]({% link puq-code/long-running-work.md %})
+- [Continue, go back in, copy, and export sessions]({% link puq-code/sessions-and-shortcuts.md %})
+- Give the agent [project knowledge]({% link puq-code/context-files-and-skills.md %}), and let it [remember things]({% link puq-code/memory.md %}) between sessions
+- Connect external tools through [MCP servers]({% link puq-code/mcp.md %})
+- [Use a browser, and create images, speech, music, and video]({% link puq-code/browser-and-media.md %})
+- Add your own [slash commands, hooks, and plugins]({% link puq-code/customization.md %}), or write [extensions]({% link puq-code/extensions.md %})
+- [Run prompts in scripts and CI]({% link puq-code/automation-and-integrations.md %}) (`puq -p "..."`), answer `/puq` comments on GitHub, or work inside editors
 
 ---
 
@@ -52,9 +54,10 @@ puq -p "Summarize the changes in the last commit"
 | Location | Purpose |
 |----------|---------|
 | `~/.puq/agent/config.yml` | Global settings |
-| `~/.puq/agent/mcp.json` | User-level MCP servers |
-| `~/.puq/agent/AGENTS.md` | User-level context file |
-| `~/.puq/agent/keybindings.yml` | Keyboard shortcut remaps |
+| `~/.puq/agent/models.yml` | Settings for model providers, for example [where puq gets your API key]({% link puq-code/models-and-providers.md %}#use-an-environment-variable-or-a-command) if you don't save it with `puq login` |
+| `~/.puq/agent/mcp.json` | Your MCP servers |
+| `~/.puq/agent/AGENTS.md`, `RULES.md` | Your instructions for every project |
+| `~/.puq/agent/keybindings.yml` | Your keyboard shortcuts |
+| `~/.puq/agent/agents/`, `commands/`, `skills/`, `themes/` | Your own agents, slash commands, skills, and themes |
 | `~/.puq/agent/sessions/` | Saved sessions |
-| `<project>/.puq/` | Project-level settings, context files, skills, and MCP servers |
-| `<project>/.puq/agents/`, `commands/`, `skills/` | Project-level custom agents, slash commands, and skills |
+| `<project>/.puq/` | Settings, MCP servers, agents, slash commands, and skills for one project |
