@@ -24,7 +24,7 @@ puq login puq
 
 Inside a session, use `/login puq` and `/logout`. puq checks the key and saves it in `~/.puq/agent/agent.db`. Each [profile]({% link puq-code/configuration.md %}#profiles) has its own login.
 
-Create an API key as described in [Authentication]({% link api/authentication.md %}).
+Create an API key in puq.ai under **Settings → API Keys**. See [API Keys]({% link account/api-keys.md %}).
 
 ---
 
