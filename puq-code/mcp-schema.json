@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://docs.puq.ai/puq-code/mcp-schema.json",
-  "title": "PUQ MCP configuration",
-  "description": "Schema for mcp.json, .mcp.json, .puq/mcp.json, and ~/.puq/agent/mcp.json used by the PUQ coding agent.",
+  "title": "puq MCP configuration",
+  "description": "Schema for mcp.json, .mcp.json, .puq/mcp.json, and ~/.puq/agent/mcp.json used by the puq coding agent.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -14,7 +14,8 @@
       "type": "object",
       "description": "Map of MCP server name to server configuration.",
       "propertyNames": {
-        "pattern": "^[a-zA-Z0-9_.-]{1,100}$"
+        "pattern": "^[a-zA-Z0-9_.:-]+(?: [a-zA-Z0-9_.:-]+)*(?![\\s\\S])",
+        "maxLength": 100
       },
       "additionalProperties": {
         "$ref": "#/$defs/serverConfig"
@@ -59,7 +60,7 @@
             "oauth",
             "apikey"
           ],
-          "description": "Auth strategy understood by PUQ."
+          "description": "Auth strategy understood by puq."
         },
         "credentialId": {
           "type": "string",
@@ -119,7 +120,7 @@
       "properties": {
         "enabled": {
           "type": "boolean",
-          "description": "Whether PUQ should try to connect this server."
+          "description": "Whether puq should try to connect this server."
         },
         "timeout": {
           "type": "number",
@@ -132,12 +133,12 @@
             "string",
             "number"
           ],
-          "description": "Encoding for outgoing JSON-RPC request ids (default: \"number\"). Use \"string\" for servers that need collision-resistant snowflake string ids instead of per-transport integers. PUQ-specific: set it in an PUQ-owned config (`.puq/mcp.json`, `~/.puq/agent/mcp.json`, a project `mcp.json`/`.mcp.json`, or an PUQ plugin). Servers imported from another tool's config (Claude, Cursor, VS Code, Gemini, OpenCode, Windsurf) ignore it, since that key is not part of those formats."
+          "description": "Encoding for outgoing JSON-RPC request ids (default: \"number\"). Use \"string\" for servers that need collision-resistant snowflake string ids instead of per-transport integers. puq-specific: set it in a puq-owned config (`.puq/mcp.json`, `~/.puq/agent/mcp.json`, a project `mcp.json`/`.mcp.json`, or a puq plugin). Servers imported from another tool's config (Claude, Cursor, VS Code, Gemini, OpenCode, Windsurf) ignore it, since that key is not part of those formats."
         },
         "instructions": {
           "type": "boolean",
           "default": true,
-          "description": "Include server-provided instructions in the system prompt. Set false to omit them without disabling the server or its tools. PUQ-specific: supported by native config, standalone mcp.json/.mcp.json, and PUQ extension packages; imported tool configs ignore it."
+          "description": "Include server-provided instructions in the system prompt. Set false to omit them without disabling the server or its tools. puq-specific: supported by native config, standalone mcp.json/.mcp.json, and puq extension packages; imported tool configs ignore it."
         },
         "auth": {
           "$ref": "#/$defs/authConfig"
@@ -303,5 +304,5 @@
       ]
     }
   },
-  "$comment": "Synced from puq-ai/code packages/coding-agent/src/config/mcp-schema.json at 91dd15fa2072ab8b64f1399f2bc15d836d5e92d1 on 2026-10-02; only the schema ID and this provenance comment differ."
+  "$comment": "Synced from puq-ai/code packages/coding-agent/src/config/mcp-schema.json at 52e9e9d0a7aa7be638560d014cbe45db5956d863 (v1.8.1) on 2026-12-29; only the schema ID and this provenance comment differ."
 }
