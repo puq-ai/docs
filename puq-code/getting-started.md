@@ -1,20 +1,22 @@
 ---
 title: Getting Started
-description: Set up puq code, log in to a model provider, and run your first session.
+description: Install puq code, log in with your puq API key, and run your first session.
 parent: puq code
 nav_order: 1
-last_modified_date: 2026-10-02
+last_modified_date: 2026-12-29
 ---
 
 # Getting Started with puq code
 
 ## 1. Install and verify
 
-Install puq code with the official install script on macOS or Linux:
+puq code runs on macOS and Linux, on x64 and arm64 processors. Install it with the official script:
 
 ```sh
 curl -fsSL https://puq.sh/install.sh | sh
 ```
+
+On Linux you need glibc 2.31 or newer, for example Ubuntu 20.04 or Debian 12. Alpine Linux is not supported.
 
 To review the script before running it:
 
@@ -24,34 +26,64 @@ less install.sh
 sh install.sh
 ```
 
-Prebuilt binaries are also listed in the [release repository](https://github.com/puq-ai/code/releases) if you prefer a manual install.
+You can also download a binary from the [release repository](https://github.com/puq-ai/code/releases). Make it executable, and on macOS remove the quarantine flag:
 
-After installation, open a new terminal (so your `PATH` is refreshed) and check:
+```sh
+chmod +x puq-darwin-arm64
+xattr -d com.apple.quarantine puq-darwin-arm64   # macOS only
+```
+
+The script installs `puq` in `~/.local/bin`. Check that it works:
 
 ```sh
 puq --version
 ```
 
-If the command prints a version such as `puq/1.0.0`, puq code is installed and on your `PATH`. Development builds can include an additional version suffix.
-
-Keep puq code up to date with:
+This prints the version, for example `puq/1.8.1`. If your terminal can't find `puq`, add this line to `~/.zshrc` or `~/.bashrc` and open a new terminal:
 
 ```sh
-puq update            # update from the selected release channel
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+### Updates
+
+puq installs new versions in the background and uses them the next time it starts. To update right away:
+
+```sh
+puq update            # update puq
 puq update --plugins  # update installed plugins
 ```
 
-The default update channel is `stable`, which can lag behind the latest published release. Package-manager installations, native Windows binaries, and source checkouts can require the external upgrade or build steps reported by `puq update`.
+There are two release channels:
 
-### Optional components
-
-Some features need extra dependencies. Install them with `puq setup`:
+| Channel | Versions |
+|---------|----------|
+| `stable` | Versions that were tried on `latest` first, usually for about a week (default) |
+| `latest` | Every version as soon as it is released |
 
 ```sh
-puq setup           # run onboarding setup
-puq setup python    # enable the Python tool
-puq setup speech    # enable speech features
-puq setup --check   # check which dependencies are installed
+puq config set update.channel latest   # change the channel
+puq config set update.auto false       # turn off automatic updates
+```
+
+The install script can also install a channel or a version of your choice:
+
+```sh
+curl -fsSL https://puq.sh/install.sh | sh -s -- latest
+curl -fsSL https://puq.sh/install.sh | sh -s -- 1.8.1
+```
+
+If you name a channel, it is also saved as your `update.channel`. If you name a version, automatic updates still replace it with a newer one. To stay on that version, set `PUQ_CODE_DISABLE_UPDATES=1` in your shell.
+
+To install `puq` in another folder, set `PUQ_CODE_INSTALL_DIR` before you run the script.
+
+### Setup
+
+The first time you run `puq`, a short setup helps you log in, choose a default model and a web search service, and adjust how puq looks. You can run it again at any time:
+
+```sh
+puq setup                  # run the setup again
+puq setup python --check   # show which Python the agent uses
 ```
 
 Shell completion scripts are available for bash, zsh, and fish. Load them from your shell config:
@@ -66,7 +98,7 @@ puq completions fish > ~/.config/fish/completions/puq.fish
 
 ## 2. Log in with your puq API key
 
-A puq API key gives you access to enabled models in the puq catalog, including models from Anthropic, OpenAI, Google, and other providers. Direct Anthropic API-key access is also supported; see [Models & Providers](/puq-code/models-and-providers/).
+A puq API key gives you access to the models in the puq catalog, including models from Anthropic, OpenAI, Google, and other providers. Create one under **Settings → API Keys** in puq; see [API Keys]({% link account/api-keys.md %}).
 
 **Log in from the terminal:**
 
@@ -113,11 +145,15 @@ Useful first commands inside a session:
 | Command | What it does |
 |---------|--------------|
 | `/login` | Add or change your puq API key |
+| `/model` | Choose the model |
 | `/settings` | Open the settings panel |
 | `/hotkeys` | Show all keyboard shortcuts |
 | `/mcp` | Manage MCP servers |
 | `/new` | Start a new conversation |
 | `/resume` | Switch to a previous session |
+| `/undo` | Take back your last prompt and its file changes |
+
+See [Slash Commands]({% link puq-code/slash-commands.md %}) for the full list.
 
 ---
 
@@ -127,7 +163,7 @@ Use print mode (`-p`) for scripts, automation, and CI. puq code processes the pr
 
 ```sh
 puq -p "List every TODO in src/"
-echo "review this diff" | puq -p
+git diff | puq -p "Review this diff"
 ```
 
 See [CLI Reference](/puq-code/cli-reference/) for all flags.
@@ -139,7 +175,7 @@ See [CLI Reference](/puq-code/cli-reference/) for all flags.
 Sessions are saved automatically.
 
 ```sh
-puq --continue     # continue the most recent session
+puq --continue     # continue the last session in this folder
 puq --resume       # pick a session from a list
 ```
 

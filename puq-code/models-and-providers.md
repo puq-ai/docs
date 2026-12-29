@@ -3,14 +3,14 @@ title: Models & Providers
 description: Connect puq code with your puq API key and choose models from the puq catalog.
 parent: puq code
 nav_order: 3
-last_modified_date: 2026-10-02
+last_modified_date: 2026-12-29
 ---
 
 # Models & Providers
 
-Use a **puq API key** for models routed through puq.ai. The current provider policy also supports direct **Anthropic API keys**. Other direct model providers, local engines, and custom endpoints are not part of the standard provider policy.
+puq code works with a **puq API key**. It gives you access to the **puq model catalog**, with models from Anthropic, OpenAI, Google, xAI, DeepSeek, Mistral, and others, all charged to your puq balance. API keys and logins of other model providers are not supported.
 
-You are still free to pick your model: through the **puq model catalog** you can use models from Anthropic, OpenAI, Google, xAI, DeepSeek, Mistral, and others, all billed to your single puq API key. puq models are selected with the `puq/` prefix, for example `puq/claude-sonnet-5` or `puq/openai/gpt-5.4`. Run `puq models` to see the exact names.
+Model names start with `puq/`. Claude models have a short name, such as `puq/claude-sonnet-5`. Other names include the provider, such as `puq/openai/gpt-5.4`. Run `puq models` to see them all.
 
 [Web search]({% link puq-code/configuration.md %}#web-search) can also use optional search-provider keys.
 
@@ -22,9 +22,9 @@ You are still free to pick your model: through the **puq model catalog** you can
 puq login puq
 ```
 
-Inside a session, use `/login puq` and `/logout`. The default local profile stores credentials in `~/.puq/agent/agent.db`. Profiles, directory overrides, Linux XDG settings, or an authentication broker can change where credentials are stored; see [Configuration]({% link puq-code/configuration.md %}#settings-files).
+Inside a session, use `/login puq` and `/logout`. puq checks the key and saves it in `~/.puq/agent/agent.db`. Each [profile]({% link puq-code/configuration.md %}#profiles) has its own login.
 
-Create an API key as described in [Authentication]({% link api/authentication.md %}).
+Create an API key in puq.ai under **Settings → API Keys**. See [API Keys]({% link account/api-keys.md %}).
 
 ---
 
@@ -36,25 +36,39 @@ For scripts and CI, pass the key for a single run with `--api-key`. It is not sa
 puq -p --model puq/claude-sonnet-5 --api-key "your-api-key-here" "Summarize the README"
 ```
 
-Keep the key in your shell or CI secret store and pass it through, for example `--api-key "$PUQ_API_KEY"`. Setting `PUQ_API_KEY` alone does not automatically load a puq key; pass it explicitly or reference it in provider configuration. Direct Anthropic credentials have separate environment-variable support below.
+Keep the key in your shell or CI secret store and pass it through, for example `--api-key "$PUQ_API_KEY"`. puq does not read `PUQ_API_KEY` by itself, unless you [set it up in `models.yml`](#use-an-environment-variable-or-a-command).
 
 ### puq credential order
 
 When several credentials exist, puq code uses the first match:
 
 1. `--api-key` flag
-2. `providers.puq.apiKey` in `models.yml`
+2. `providers.puq.apiKey` in [`models.yml`](#use-an-environment-variable-or-a-command)
 3. API key saved with `puq login puq` or `/login puq`
 
-## Direct Anthropic API access
+### Use an environment variable or a command
 
-Set `ANTHROPIC_API_KEY` in your environment to use a direct Anthropic model. Run `puq models find claude` to see available identifiers, then select an `anthropic/` model with `--model` or the model selector.
+To let puq read the key from an environment variable, create `~/.puq/agent/models.yml`:
 
-Direct Anthropic requests use that provider's API billing rather than your puq credit balance. A Claude Pro/Max subscription is not an Anthropic API key. Claude subscription OAuth login is disabled in standard release builds and should not be treated as a supported release sign-in method.
+```yaml
+providers:
+  puq:
+    apiKey: PUQ_API_KEY
+```
+
+`apiKey` can be:
+
+- the name of an environment variable. If it is not set, puq uses the name itself as the key, and requests fail
+- a command that starts with `!`, for example `"!op read op://work/puq/key"`. puq uses its output
+- the key itself
+
+If puq can't read `models.yml`, for example because of a wrong indentation, it ignores the whole file. Your key is then missing too, and puq asks you to log in. To see what is wrong, run `puq models`.
 
 ---
 
 ## Choosing a model
+
+puq has no default model of its own. Until you choose one, it uses the first model in your catalog.
 
 **On the command line:**
 
@@ -75,10 +89,13 @@ puq --model puq/claude-sonnet-5 --thinking high
 **List available models:**
 
 ```sh
-puq models                 # models available under the current provider policy
+puq models                 # list all chat models
 puq models find claude     # search by name
 puq models refresh         # refresh the model catalog
+puq models --kind image    # other kinds: tts, stt, video, search, ... or all
 ```
+
+puq loads the list from your account at every start, so new models appear without an update.
 
 ### Model roles
 
@@ -104,10 +121,48 @@ modelRoles:
 | `task` | Subagents |
 | `tiny` | Background chores such as session titles |
 | `memory` | Memory |
-| `advisor` | Advisor and watchdog checks |
+| `advisor` | The [advisor]({% link puq-code/model-presets-and-routing.md %}#advisor), which reviews the agent's work |
 | `web` | Web search |
 
-The model selector (`/model`) also shows roles for image generation, speech, dictation, and judging.
+If you don't set a role, puq uses another one:
+
+- `tiny` and `commit` use `smol`.
+- `memory` uses `tiny`.
+- `advisor` uses `slow`.
+- The other chat roles use `default`.
+
+`/model` also shows the models for images, speech, and dictation. See [Images, speech, music, and video]({% link puq-code/browser-and-media.md %}#images-speech-music-and-video).
 
 - `@role` points one role at another (quote it in YAML).
-- A `:low`, `:medium`, or `:high` suffix sets the thinking level for that role.
+- A suffix from `:off` to `:max`, such as `:high`, sets the thinking level for that role.
+
+{: .important }
+Set `smol` as well. Without it, small tasks run on your `default` model and cost more.
+
+By default, `/model` saves your choice for all projects. To save it in `.puq/config.yml` of the current project instead, run `puq config set modelRoleStorage project`.
+
+To switch between several setups, use [model presets]({% link puq-code/model-presets-and-routing.md %}#model-presets).
+
+### Thinking level
+
+The thinking level sets how much a model reasons before it answers. Higher levels take longer and cost more. The default is `high`.
+
+| To change it for | Use |
+|------------------|-----|
+| This session | `Ctrl+N` |
+| One run | `puq --thinking medium` |
+| Every session | `puq config set defaultThinkingLevel medium` |
+
+The levels are `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. If a model doesn't offer a level, puq uses the nearest one. `defaultThinkingLevel` accepts all of them except `off`. With `auto`, puq [chooses the level for each prompt]({% link puq-code/model-presets-and-routing.md %}#auto-thinking).
+
+### Limit the model list
+
+To show only certain models in `/model` and `Alt+P`, list them in `config.yml`:
+
+```yaml
+enabledModels:
+  - puq/claude-*
+  - puq/openai/gpt-5.4
+```
+
+`puq models` still lists every model, and `--model` accepts any of them. `Ctrl+P` always switches between your role models.
